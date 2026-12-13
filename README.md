@@ -2,6 +2,9 @@
 
 Web aplikacija za ocjenjivanje glazbe. Autor: Lean Landau.
 
+- **Web aplikacija:** <https://riffrate.online>
+- **Docker slika:** <https://hub.docker.com/r/lqndau/riffrate>
+
 Svaka pjesma dobiva četiri ocjene od 1 do 10 (riff, izvedba, produkcija, replay), a ukupna ocjena je njihov prosjek. Ocjene se prikazuju kao prsti na vratu gitare: viša ocjena, dalje polje.
 
 Backend je Python Flask. Sam kontejner koristi SQLite, a Docker Compose uz aplikaciju pokreće PostgreSQL.
@@ -60,7 +63,21 @@ docker push korisnik/riffrate:v1.0
 
 Besplatni Render nema trajni disk, pa se SQLite baza vrati na početni katalog pri svakom gašenju ili novom deployu. Zato aplikaciju na Renderu spoji na PostgreSQL, kako piše u nastavku.
 
-### 3. Privremena javna adresa (Cloudflare tunel)
+### 3. Vlastita domena
+
+Aplikacija koristi domenu `riffrate.online`, registriranu na Namecheapu.
+
+1. Na Renderu otvori servis, pa Settings, Custom Domains, i dodaj `riffrate.online`. Render sam doda i `www.riffrate.online`.
+2. Na Namecheapu pod Advanced DNS obriši postojeće zapise za `@` i `www`, pa dodaj ove:
+
+   | Type | Host | Value |
+   |---|---|---|
+   | `A` | `@` | `216.24.57.1` |
+   | `CNAME` | `www` | `lean-landau-riffrate.onrender.com` |
+
+3. Na Renderu klikni Verify. HTTPS certifikat Render izda sam.
+
+### 4. Privremena javna adresa (Cloudflare tunel)
 
 ```bash
 docker run --rm --network host cloudflare/cloudflared:latest tunnel --url http://localhost:8080
