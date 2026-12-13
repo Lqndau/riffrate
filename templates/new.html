@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import error, describe %}
+{% block title %}Dodaj pjesmu | RiffRate{% endblock %}
+{% block content %}
+<section class="plate narrow">
+  <h1>Dodaj pjesmu</h1>
+  <p>Nakon spremanja odmah je možeš ocijeniti.</p>
+  {{ error(errors, 'form') }}
+  <form method="post">
+    {% for key, label, required in [('title', 'Naslov', true), ('artist', 'Izvođač', true), ('album', 'Album ili izdanje', false)] %}
+    <div class="field">
+      <label for="{{ key }}">{{ label }}{% if not required %} <span>(nije obavezno)</span>{% endif %}</label>
+      <input id="{{ key }}" name="{{ key }}" value="{{ form[key] }}" maxlength="120" {{ 'required' if required }} autocomplete="off" {{ describe(errors, key) }}>
+      {{ error(errors, key) }}
+    </div>
+    {% endfor %}
+    <div class="pair">
+      <div class="field">
+        <label for="year">Godina</label>
+        <input id="year" name="year" value="{{ form.year }}" inputmode="numeric" maxlength="4" required autocomplete="off" {{ describe(errors, 'year') }}>
+        {{ error(errors, 'year') }}
+      </div>
+      <div class="field">
+        <label for="genre">Žanr</label>
+        <select id="genre" name="genre" required {{ describe(errors, 'genre') }}>
+          <option value="">Odaberi</option>
+          {% for x in genres %}<option {{ 'selected' if x == form.genre }}>{{ x }}</option>{% endfor %}
+        </select>
+        {{ error(errors, 'genre') }}
+      </div>
+    </div>
+    <button class="button">Dodaj pjesmu</button>
+  </form>
+</section>
+{% endblock %}

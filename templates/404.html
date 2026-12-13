@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Nema te stranice | RiffRate{% endblock %}
+{% block content %}
+<section class="plate narrow">
+  <h1>Nema te stranice</h1>
+  <p>Pjesma je možda obrisana ili je adresa kriva.</p>
+  <p><a class="button" href="{{ url_for('index') }}">Natrag na katalog</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{# Omot se crta iz ID-a pjesme, pa ne trebamo tuđe slike albuma. #}
+{% macro cover(song) %}
+{% set finishes = [('#c9301f','#f7f4e9'),('#1d5c63','#f2c14e'),('#e9b949','#3a2219'),('#26324a','#e7836f'),('#f0ece0','#c9301f'),('#6b2f1a','#b7dccb'),('#7fb5a2','#1b2420')] %}
+{% set bg, fg = finishes[song.id % 7] %}
+{% set kind = song.id % 5 %}
+<svg class="cover" viewBox="0 0 60 60" aria-hidden="true">
+  <rect width="60" height="60" fill="{{ bg }}"/>
+  {% if kind == 0 %}{% for r in [26, 19, 12, 5] %}<circle cx="30" cy="30" r="{{ r }}" fill="none" stroke="{{ fg }}" stroke-width="3"/>{% endfor %}
+  {% elif kind == 1 %}{% for x in range(6) %}<rect x="{{ 6 + x * 8.4 }}" y="{{ 10 + (song.id * 7 + x * 13) % 28 }}" width="5" height="60" fill="{{ fg }}"/>{% endfor %}
+  {% elif kind == 2 %}<path d="M0 60 60 0v60z" fill="{{ fg }}"/><circle cx="20" cy="20" r="9" fill="{{ fg }}"/>
+  {% elif kind == 3 %}{% for y in range(5) %}<path d="M0 {{ 10 + y * 11 }}q7.5-{{ 6 + song.id % 5 }} 15 0t15 0 15 0 15 0" fill="none" stroke="{{ fg }}" stroke-width="3"/>{% endfor %}
+  {% else %}<path d="M30 0a30 30 0 0 1 0 60z" fill="{{ fg }}"/><circle cx="30" cy="30" r="11" fill="{{ bg }}"/><circle cx="30" cy="30" r="4" fill="{{ fg }}"/>{% endif %}
+</svg>
+{% endmacro %}
+
+{# Položaj ocjene na vratu: ocjena 1 je sredina prvog polja, 10 sredina desetog. #}
+{% macro pos(value) %}{{ '%.1f' | format((value - 0.5) * 10) }}%{% endmacro %}
+
+{% macro fingering(song) %}
+<span class="mini" role="img" aria-label="{% for key, label, _ in CRITERIA %}{{ label }} {{ song.scores[key] | score }}{{ ', ' if not loop.last }}{% endfor %}">
+  {% for key, label, _ in CRITERIA %}<span class="mini-string" title="{{ label }}: {{ song.scores[key] | score }}">{% if song.count %}<i style="left:{{ pos(song.scores[key]) }}"></i>{% endif %}</span>{% endfor %}
+</span>
+{% endmacro %}
+
+{% macro error(errors, key) %}{% if errors[key] %}<p class="error" id="err-{{ key }}">{{ errors[key] }}</p>{% endif %}{% endmacro %}
+{% macro describe(errors, key) %}{% if errors[key] %}aria-invalid="true" aria-describedby="err-{{ key }}"{% endif %}{% endmacro %}

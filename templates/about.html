@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}O autoru | RiffRate{% endblock %}
+{% block content %}
+<section class="about">
+  <h1 class="signature">{{ author.name }}</h1>
+  <p class="lead">{{ author.bio }} Kad biram što ću slušati, biram trep.</p>
+  {% if email_reversed %}<p><button type="button" class="button" data-email="{{ email_reversed }}">Prikaži e-mail</button></p>{% endif %}
+</section>
+
+<section class="neck beat" data-beat>
+  <div class="neck-head">
+    <h2>Složi trep beat</h2>
+    <p><span id="tempo-label">Tempo</span> <input type="range" min="110" max="170" value="140" step="2" aria-labelledby="tempo-label" data-tempo> <output data-tempo-value>140</output></p>
+  </div>
+  <p class="beat-hint">Klikni polja da dodaš ili makneš udarac. Zvuk nastaje u tvom pregledniku, bez gotovih snimki.</p>
+  {% for key, label, steps in beat %}
+  <div class="track" role="group" aria-label="{{ label }}">
+    <span class="track-name">{{ label }}</span>
+    <div class="steps">
+      {% for step in steps %}<button type="button" data-track="{{ key }}" data-step="{{ loop.index0 }}" aria-pressed="{{ 'true' if step == 'x' else 'false' }}" aria-label="{{ label }}, korak {{ loop.index }}"></button>{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  <p class="beat-actions"><button type="button" class="button" data-play>Pusti beat</button> <button type="button" class="sound" data-clear>Obriši sve</button></p>
+</section>
+
+<div class="columns">
+  <section class="plate">
+    <h2>O aplikaciji</h2>
+    <p>RiffRate sprema pjesme i ocjene u bazu. Svaka ocjena ima četiri kriterija, a ukupna ocjena je njihov prosjek. Jedan preglednik ima jednu ocjenu po pjesmi i može je promijeniti.</p>
+    <p>Omoti se crtaju iz broja pjesme, a zvuk žica nastaje u pregledniku Karplus-Strong sintezom. U aplikaciji nema tuđih slika ni snimki.</p>
+    <dl class="spec">
+      <div><dt>Backend</dt><dd>Python, Flask, Gunicorn</dd></div>
+      <div><dt>Baza</dt><dd>{{ 'PostgreSQL' if database == 'postgresql' else 'SQLite' }}</dd></div>
+      <div><dt>U bazi</dt><dd>{{ plural(stats.songs, 'pjesma', 'pjesme', 'pjesama') }}, {{ plural(stats.ratings, 'ocjena', 'ocjene', 'ocjena') }}</dd></div>
+      <div><dt>Kod</dt><dd><a href="https://github.com/Lqndau/riffrate">github.com/Lqndau/riffrate</a></dd></div>
+      {% if author.image %}<div><dt>Docker Hub</dt><dd><a href="https://hub.docker.com/r/{{ author.image }}">{{ author.image }}</a></dd></div>{% endif %}
+    </dl>
+  </section>
+  <section class="reviews">
+    <h2>Gdje je što s vježbi</h2>
+    <dl class="spec">
+      <div><dt>Dockerfile</dt><dd>Vlastita slika na python:3.12-slim, slojevi poredani za cache, korisnik bez root prava</dd></div>
+      <div><dt>Mreže</dt><dd>U Composeu web i baza dijele vlastitu bridge mrežu, a baza nema objavljen port</dd></div>
+      <div><dt>Volumeni</dt><dd>Podaci prežive brisanje kontejnera</dd></div>
+      <div><dt>Docker Hub i Render</dt><dd>Ista slika radi lokalno i u oblaku</dd></div>
+      <div><dt>Compose</dt><dd>Aplikacija i PostgreSQL jednom naredbom</dd></div>
+    </dl>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import cover, pos, error, describe %}
+{% block title %}{{ song.title }}, {{ song.artist }} | RiffRate{% endblock %}
+{% block content %}
+<section class="song-head">
+  {{ cover(song) }}
+  <div>
+    <h1>{{ song.title }}</h1>
+    <p class="by">{{ song.artist }}</p>
+    <p>{% if song.album %}{{ song.album }}, {% endif %}{{ song.year }}. {{ song.genre }}</p>
+  </div>
+  <p class="big"><b>{{ song.total | score }}</b><span>{{ plural(song.count, 'ocjena', 'ocjene', 'ocjena') if song.count else 'bez ocjena' }}</span></p>
+</section>
+
+<div class="columns">
+  <section class="plate" id="ocijeni">
+    <h2>{{ 'Promijeni svoju ocjenu' if mine else 'Ocijeni pjesmu' }}</h2>
+    <form method="post" action="{{ url_for('song', song_id=song.id) }}#ocijeni" class="rate">
+      {% for key, label, hint in CRITERIA %}
+      <div class="criterion">
+        <label for="{{ key }}"><b>{{ label }}</b> <span>{{ hint }}</span></label>
+        <div class="slide" style="--gauge:{{ loop.index }}">
+          <input type="range" id="{{ key }}" name="{{ key }}" min="1" max="10" step="1" value="{{ form[key] }}" data-string="{{ loop.index0 }}" {{ describe(errors, key) }}>
+        </div>
+        <output for="{{ key }}">{{ form[key] }}</output>
+        {{ error(errors, key) }}
+      </div>
+      {% endfor %}
+      <p class="sum">Ukupno <output data-sum>{{ ((form.riff + form.performance + form.production + form.replay) / 4) | score }}</output></p>
+      <div class="field">
+        <label for="nickname">Nadimak</label>
+        <input id="nickname" name="nickname" value="{{ form.nickname }}" maxlength="30" required autocomplete="nickname" {{ describe(errors, 'nickname') }}>
+        {{ error(errors, 'nickname') }}
+      </div>
+      <div class="field">
+        <label for="comment">Komentar <span>(nije obavezan)</span></label>
+        <textarea id="comment" name="comment" rows="3" maxlength="500" {{ describe(errors, 'comment') }}>{{ form.comment }}</textarea>
+        {{ error(errors, 'comment') }}
+      </div>
+      <button class="button">{{ 'Promijeni ocjenu' if mine else 'Spremi ocjenu' }}</button>
+    </form>
+  </section>
+
+  <section class="reviews" id="ocjene">
+    <h2>Ocjene</h2>
+    {% if song.count %}
+    <dl class="averages">
+      {% for key, label, _ in CRITERIA %}<div><dt>{{ label }}</dt><dd>{{ song.scores[key] | score }}</dd></div>{% endfor %}
+    </dl>
+    <ul>
+      {% for r in ratings %}
+      <li>
+        <p class="who"><b>{{ r.nickname }}</b>{% if r.demo %} <span class="tag">demo</span>{% elif mine and r.id == mine.id %} <span class="tag">tvoja ocjena</span>{% endif %} <time datetime="{{ r.updated_at.isoformat() }}Z">{{ r.updated_at.day }}. {{ r.updated_at.month }}. {{ r.updated_at.year }}.</time></p>
+        {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+        <p class="parts">{% for key, label, _ in CRITERIA %}{{ label }} {{ r[key] }}{{ ', ' if not loop.last }}{% endfor %}</p>
+        <strong>{{ r.total | score }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>Još nitko nije ocijenio ovu pjesmu. Pomakni prste na žicama i spremi prvu ocjenu.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

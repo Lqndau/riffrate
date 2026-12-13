@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RiffRate: ocjenjivanje glazbe{% endblock %}</title>
+  <meta name="description" content="Ocijeni pjesme po riffu, izvedbi, produkciji i tome koliko ih puštaš ispočetka.">
+  <meta name="theme-color" content="#b7dccb">
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Yellowtail&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
+  <header class="top">
+    <a class="logo" href="{{ url_for('index') }}">RiffRate</a>
+    <nav aria-label="Glavna navigacija">
+      <a href="{{ url_for('index') }}#katalog">Pjesme</a>
+      <a href="{{ url_for('about') }}" {% if request.endpoint == 'about' %}aria-current="page"{% endif %}>O autoru</a>
+      <a class="button small" href="{{ url_for('new_song') }}">Dodaj pjesmu</a>
+    </nav>
+  </header>
+  <main id="sadrzaj">
+    {% for message in get_flashed_messages() %}<p class="flash" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>RiffRate, seminarski rad iz kolegija Mrežni i mobilni operacijski sustavi.</p>
+    <p><a href="{{ url_for('about') }}">O autoru</a> <a href="{{ url_for('api_songs') }}">API</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import cover, fingering, pos %}
+{% block content %}
+<section class="hero">
+  <div class="intro">
+    <h1>Svaka pjesma ima svoje mjesto na vratu</h1>
+    <div>
+      <p>Ocijeni riff, izvedbu, produkciju i replay od 1 do 10. Što je ocjena viša, to je prst dalje na gitari.</p>
+      <p class="facts">{{ plural(stats.songs, 'pjesma', 'pjesme', 'pjesama') }}, {{ plural(stats.ratings, 'ocjena', 'ocjene', 'ocjena') }}{% if stats.best %}. Na vrhu je <a href="{{ url_for('song', song_id=stats.best.id) }}">{{ stats.best.title }}</a>, ocjena {{ stats.best.total | score }}.{% endif %}</p>
+    </div>
+  </div>
+
+  {% if latest %}
+  <div class="neck" data-neck>
+    <div class="neck-head">
+      <h2>Zadnje ocijenjene</h2>
+      <button type="button" class="sound" data-sound hidden>Isključi zvuk</button>
+    </div>
+    <div class="board">
+      <div class="names">
+        {% for s in latest %}<a href="{{ url_for('song', song_id=s.id) }}"><b>{{ s.title }}</b> <span>{{ s.artist }}</span></a>{% endfor %}
+      </div>
+      <div class="frets">
+        {% for s in latest %}
+        <button type="button" class="string" data-pluck="{{ loop.index0 }}" data-score="{{ '%.2f' | format(s.total) }}" style="--gauge:{{ loop.index }}" aria-label="Odsviraj: {{ s.title }}, ocjena {{ s.total | score }}">
+          <svg viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20H1000"/></svg>
+          <span class="dot" style="left:{{ pos(s.total) }}">{{ s.total | score }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="numbers" aria-hidden="true">{% for n in range(1, 11) %}<span>{{ n }}</span>{% endfor %}</div>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="plate" id="katalog">
+  <div class="plate-head">
+    <h2>Katalog</h2>
+    <form class="filters" action="{{ url_for('index') }}#katalog" method="get" role="search" data-autosubmit>
+      <label>Traži <input type="search" name="q" value="{{ q }}" maxlength="80" placeholder="Naslov, izvođač ili album"></label>
+      <label>Žanr <select name="zanr"><option value="">Svi</option>{% for x in genres %}<option {{ 'selected' if x == genre }}>{{ x }}</option>{% endfor %}</select></label>
+      <label>Poredaj <select name="sort">{% for key, label in sorts.items() %}<option value="{{ key }}" {{ 'selected' if key == sort }}>{{ label }}</option>{% endfor %}</select></label>
+      <button class="button small plain">Prikaži</button>
+    </form>
+  </div>
+
+  {% if rows %}
+  <p class="legend">Žice odozgo prema dolje: riff, izvedba, produkcija, replay.</p>
+  <ol class="songs">
+    {% for s in rows %}
+    <li>
+      {{ cover(s) }}
+      <div class="what">
+        <h3><a href="{{ url_for('song', song_id=s.id) }}">{{ s.title }}</a></h3>
+        <p>{{ s.artist }}</p>
+      </div>
+      <p class="meta">{{ s.genre }}<br>{{ s.year }}.</p>
+      {{ fingering(s) }}
+      <p class="total"><b>{{ s.total | score }}</b><span>{{ plural(s.count, 'ocjena', 'ocjene', 'ocjena') if s.count else 'bez ocjena' }}</span></p>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <div class="empty">
+    <p>{% if q or genre %}Nijedna pjesma ne odgovara pretrazi.{% else %}Katalog je još prazan.{% endif %}</p>
+    <p>{% if q or genre %}<a class="button plain" href="{{ url_for('index') }}#katalog">Očisti filtre</a>{% endif %} <a class="button" href="{{ url_for('new_song') }}">Dodaj pjesmu</a></p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

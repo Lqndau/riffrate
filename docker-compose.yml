@@ -1,0 +1,43 @@
+services:
+  web:
+    build: .
+    image: ${DOCKER_IMAGE:-riffrate}:v1.0
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgresql://riffrate:${POSTGRES_PASSWORD:-riffrate}@db:5432/riffrate
+      DOCKER_IMAGE: ${DOCKER_IMAGE:-}
+      AUTHOR_NAME: ${AUTHOR_NAME:-Lean Landau}
+      AUTHOR_BIO: ${AUTHOR_BIO:-3. godina informatike, FIDIT, Sveučilište u Rijeci.}
+      AUTHOR_EMAIL: ${AUTHOR_EMAIL:-}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    networks:
+      - app-network
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: riffrate
+      POSTGRES_USER: riffrate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-riffrate}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U riffrate -d riffrate"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
